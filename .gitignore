@@ -1,4 +1,4 @@
 .venv
 dataset/annotations
 dataset/images
-
+.idea
