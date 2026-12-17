@@ -44,11 +44,12 @@ def load_dataset(df):
         image, trimap= load_img_pair(img,trimap)
         images_list.append(image),trimap_list.append(trimap)
     X = torch.from_numpy(np.stack(images_list)).permute(0,3,1,2).float()/255 # potrzeba permutacja bo kanały przed wymiarem obrazu
-    y = torch.from_numpy(np.stack(trimap_list)).long() # to int64
+    y = torch.from_numpy(np.stack(trimap_list)).long()-1 # to int64, podobno crossEnropy chce od 0,1,2 jako klasy i sie wywalało inaczej
     return X,y
 
 def load_values(limit=None, val_split=0.1, test_split=0.1, seed=42):
-    df_dataset.sample(frac=1, random_state=seed).reset_index(drop=True)
+    df_dataset = pd.read_csv('dataset_index.csv')
+    df_dataset = df_dataset.sample(frac=1, random_state=seed).reset_index(drop=True)
     if limit:
         df = df_dataset.head(limit)
         print(df.head())
@@ -70,7 +71,7 @@ def load_values(limit=None, val_split=0.1, test_split=0.1, seed=42):
     print(f'train {len(X_train)}| val {len(X_val)}| test {len(X_test)}')
     return X_train, y_train, X_val, y_val, X_test, y_test
 
-if '__main__' == __name__:
+def main():
     print("--- prepare dataset for model ---")
     dataset = np.loadtxt('./dataset/annotations/list.txt', dtype=str)
     rows = []
@@ -89,6 +90,8 @@ if '__main__' == __name__:
 
     df_dataset = pd.DataFrame(rows)
     ok = df_dataset.img_path.map(lambda p: Path(p).exists())
-    ok += df_dataset.trimap_path.map(lambda p: Path(p).exists())  # wywal te których nie ma
+    ok &= df_dataset.trimap_path.map(lambda p: Path(p).exists())  # wywal te których nie ma
     df = df_dataset[ok].reset_index(drop=True)
     df_dataset.to_csv('dataset_index.csv')
+if '__main__' == __name__:
+    main()
