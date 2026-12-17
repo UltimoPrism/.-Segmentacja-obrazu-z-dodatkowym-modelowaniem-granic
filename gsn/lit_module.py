@@ -41,26 +41,27 @@ class LitClassifier(L.LightningModule):
         loss = mask_loss + self.hparams.edge_weight * edge_loss
         return loss, mask_loss, edge_loss, mask_pred, mask_gt, valid                                          
     def training_step(self, batch, batch_idx):
-        loss, mask_loss, edge_loss, mask_pred, mask_gt = self._shared_step(batch)
+        loss, mask_loss, edge_loss, mask_pred, mask_gt, valid = self._shared_step(batch)
         mask_prob = torch.sigmoid(mask_pred)
-        self.train_dice(mask_prob, mask_gt.int())
+        self.train_dice(mask_prob[valid.bool()], mask_gt[valid.bool()].int())
         self.log("train_loss", loss, prog_bar=True) # wartość z każdego kroku
         self.log("train_mask_loss", mask_loss)
         self.log("train_edge_loss", edge_loss)
         self.log("train_dice", self.train_dice, on_step=False, on_epoch=True)
         return loss # Lightning zrobi backward() i krok optymalizatora
     def validation_step(self, batch, batch_idx):
-        loss, mask_loss, edge_loss, mask_pred, mask_gt = self._shared_step(batch)
+        loss, mask_loss, edge_loss, mask_pred, mask_gt, valid = self._shared_step(batch)
         mask_prob = torch.sigmoid(mask_pred)
-        self.val_dice(mask_prob, mask_gt.int())
+        self.val_dice(mask_prob[valid.bool()], mask_gt[valid.bool()].int())
         self.log("val_loss", loss, prog_bar=True) # średnia z epoki
         self.log("val_mask_loss", mask_loss)
         self.log("val_edge_loss", edge_loss)
         self.log("val_dice", self.val_dice, prog_bar=True)
+        return loss
     def test_step(self, batch, batch_idx):
-        loss, mask_loss, edge_loss, mask_pred, mask_gt = self._shared_step(batch)
+        loss, mask_loss, edge_loss, mask_pred, mask_gt, valid = self._shared_step(batch)
         mask_prob = torch.sigmoid(mask_pred)
-        self.test_dice(mask_prob, mask_gt.int())
+        self.test_dice(mask_prob[valid.bool()], mask_gt[valid.bool()].int())
         self.log("test_loss", loss)
         self.log("test_dice", self.test_dice)
     def predict_step(self, batch, batch_idx):
