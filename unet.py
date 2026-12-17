@@ -147,6 +147,7 @@ def main():
             param+= p.numel()
     print(f"Liczba parametrów modelu UNet:{param}")
     best_miou=0.0
+    bez_poprawy=0
 
     lossf = nn.CrossEntropyLoss()
     optimizer=torch.optim.Adam(model.parameters(), lr=LR)
@@ -162,6 +163,14 @@ def main():
         if val["mIoU"] >best_miou:
             best_miou=val["mIoU"]
             torch.save(model.state_dict(), 'UNet_best.pt')
+            bez_poprawy=0
+        else:
+            bez_poprawy+=1
+            print(f"Bez poprawy: {bez_poprawy}/5")
+
+        if bez_poprawy>=5:
+            print(f"--- Early stopping Epoka:{epoch}")
+            break
 
 if __name__=='__main__':
     main()
