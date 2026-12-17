@@ -3,8 +3,8 @@ import lightning as L
 from torch.utils.data import DataLoader, Subset
 from torchvision import datasets, transforms
 from torchvision.transforms import InterpolationMode
+
 class OxfordIITPetsDataModule(L.LightningDataModule):
-    classes = datasets.OxfordIIITPet.classes
     def __init__(self, data_dir="data", batch_size=16, num_workers=2, val_size=700, seed=1234567890):
         super().__init__()
         self.save_hyperparameters()            # argumenty konstruktora -> self.hparams (i do loggera)
