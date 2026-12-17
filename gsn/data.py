@@ -9,7 +9,7 @@ class OxfordIITPetsDataModule(L.LightningDataModule):
         super().__init__()
         self.save_hyperparameters()            # argumenty konstruktora -> self.hparams (i do loggera)
         self.image_transform = transforms.Compose([transforms.Resize((256, 256)),transforms.ToTensor(),transforms.Normalize(mean=(0.485, 0.456, 0.406),std=(0.229, 0.224, 0.225))])
-        mask_transform = transforms.Compose([transforms.Resize((256, 256),interpolation=InterpolationMode.NEAREST),transforms.PILToTensor()])
+        self.mask_transform = transforms.Compose([transforms.Resize((256, 256),interpolation=InterpolationMode.NEAREST),transforms.PILToTensor()])
     def prepare_data(self):                    # jeden proces: tylko pobranie plików
         datasets.OxfordIIITPet(self.hparams.data_dir, split="trainval",target_types="segmentation", download=True)
         datasets.OxfordIIITPet(self.hparams.data_dir, split="test",target_types="segmentation", download=True)
