@@ -15,10 +15,6 @@ def dice_bce_loss(pred, target, valid):
     denominator = ((prob * valid).sum(dim=(2, 3))+(target * valid).sum(dim=(2, 3)))
     dice = (2 * intersection + smooth) / (denominator + smooth)
     return bce + (1 - dice.mean())
-def make_edge_target(mask):
-    dilated = F.max_pool2d(mask, 3, stride=1, padding=1)
-    eroded = -F.max_pool2d(-mask, 3, stride=1, padding=1)
-    return ((dilated - eroded) > 0).float()
 class LitClassifier(L.LightningModule):
     def __init__(self, net: nn.Module, lr: float = 1e-3, edge_weight: float = 0.3):
         super().__init__()
