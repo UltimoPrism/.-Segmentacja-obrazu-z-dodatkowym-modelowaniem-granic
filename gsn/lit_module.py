@@ -33,7 +33,8 @@ class LitClassifier(L.LightningModule):
         valid = (trimap != 3).float()
         mask_pred, edge_pred = self(image)
         mask_loss = dice_bce_loss(mask_pred, mask_gt, valid)
-        edge_loss = F.binary_cross_entropy_with_logits(edge_pred, edge_gt)
+        judge = torch.tensor( [4.0], device=edge_pred.device)#Adjusting for implanace between no mask and mask space. Trying out 50% of the implance(7.8) so +/- 4
+        edge_loss = F.binary_cross_entropy_with_logits(edge_pred, edge_gt, pos_weight=judge) 
         loss = mask_loss + self.hparams.edge_weight * edge_loss
         return loss, mask_loss, edge_loss, mask_pred, mask_gt, valid                                          
     def training_step(self, batch, batch_idx):
